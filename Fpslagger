@@ -1,0 +1,191 @@
+--------------------------------------------------
+-- SERVICES
+--------------------------------------------------
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+
+--------------------------------------------------
+-- CLEAN OLD GUI
+--------------------------------------------------
+pcall(function()
+	if CoreGui:FindFirstChild("Voidhub_Lagger") then
+		CoreGui.Voidhub_Lagger:Destroy()
+	end
+end)
+
+--------------------------------------------------
+-- SCREEN GUI
+--------------------------------------------------
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Voidhub_Lagger"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = CoreGui
+
+--------------------------------------------------
+-- MAIN FRAME
+--------------------------------------------------
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 320, 0, 260)
+MainFrame.Position = UDim2.new(0.65, 0, 0.5, -130)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 18, 45)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Parent = ScreenGui
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 16)
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(90, 40, 160)
+mainStroke.Thickness = 2
+mainStroke.Parent = MainFrame
+
+--------------------------------------------------
+-- HEADER
+--------------------------------------------------
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 60)
+Header.BackgroundTransparency = 1
+Header.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -50, 0, 30)
+Title.Position = UDim2.new(0, 15, 0, 8)
+Title.BackgroundTransparency = 1
+Title.Text = "Voidhub Lagger"
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 18
+Title.TextXAlignment = Left
+Title.TextColor3 = Color3.fromRGB(200, 170, 255)
+Title.TextStrokeTransparency = 0
+Title.TextStrokeColor3 = Color3.fromRGB(80, 0, 0)
+Title.Parent = Header
+
+local SubTitle = Instance.new("TextLabel")
+SubTitle.Size = UDim2.new(1, -50, 0, 18)
+SubTitle.Position = UDim2.new(0, 15, 0, 32)
+SubTitle.BackgroundTransparency = 1
+SubTitle.Text = "By Jnxy | Voidhub"
+SubTitle.Font = Enum.Font.Gotham
+SubTitle.TextSize = 11
+SubTitle.TextXAlignment = Left
+SubTitle.TextColor3 = Color3.fromRGB(180, 180, 200)
+SubTitle.TextStrokeTransparency = 0
+SubTitle.TextStrokeColor3 = Color3.new(0,0,0)
+SubTitle.Parent = Header
+
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0, 28, 0, 28)
+Close.Position = UDim2.new(1, -38, 0, 16)
+Close.Text = "X"
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 14
+Close.TextColor3 = Color3.new(1,1,1)
+Close.BackgroundColor3 = Color3.fromRGB(160, 60, 80)
+Close.BorderSizePixel = 0
+Close.Parent = Header
+
+Instance.new("UICorner", Close).CornerRadius = UDim.new(1,0)
+
+Close.MouseButton1Click:Connect(function()
+	ScreenGui:Destroy()
+end)
+
+--------------------------------------------------
+-- DRAG (PC + MOBILE)
+--------------------------------------------------
+local dragging, dragStart, startPos
+
+Header.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = MainFrame.Position
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+	or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		MainFrame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+UIS.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+
+--------------------------------------------------
+-- CONTENT FRAME (THIS WAS MISSING BEFORE)
+--------------------------------------------------
+local Content = Instance.new("Frame")
+Content.Position = UDim2.new(0, 0, 0, 70)
+Content.Size = UDim2.new(1, 0, 1, -80)
+Content.BackgroundTransparency = 1
+Content.Parent = MainFrame
+
+--------------------------------------------------
+-- BUTTON CREATOR
+--------------------------------------------------
+local function CreateButton(text, y)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0.9, 0, 0, 42)
+	btn.Position = UDim2.new(0.05, 0, 0, y)
+	btn.Text = text
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 14
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.TextStrokeTransparency = 0
+	btn.TextStrokeColor3 = Color3.new(0,0,0)
+	btn.BackgroundColor3 = Color3.fromRGB(90, 70, 170)
+	btn.BackgroundTransparency = 0.15
+	btn.BorderSizePixel = 0
+	btn.Parent = Content
+
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 12)
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(60, 20, 90)
+	stroke.Thickness = 2
+	stroke.Parent = btn
+
+	return btn
+end
+
+--------------------------------------------------
+-- BUTTONS (NOW THEY WILL SHOW)
+--------------------------------------------------
+local LagBtn = CreateButton("LAG: OFF", 0)
+local XrayBtn = CreateButton("XRAY: OFF", 55)
+
+--------------------------------------------------
+-- BUTTON LOGIC (VISUAL ONLY)
+--------------------------------------------------
+local lagOn = false
+LagBtn.MouseButton1Click:Connect(function()
+	lagOn = not lagOn
+	LagBtn.Text = lagOn and "LAG: ON" or "LAG: OFF"
+	LagBtn.BackgroundColor3 = lagOn
+		and Color3.fromRGB(140, 60, 80)
+		or Color3.fromRGB(90, 70, 170)
+end)
+
+local xrayOn = false
+XrayBtn.MouseButton1Click:Connect(function()
+	xrayOn = not xrayOn
+	XrayBtn.Text = xrayOn and "XRAY: ON" or "XRAY: OFF"
+	XrayBtn.BackgroundColor3 = xrayOn
+		and Color3.fromRGB(140, 60, 80)
+		or Color3.fromRGB(90, 70, 170)
+end)
